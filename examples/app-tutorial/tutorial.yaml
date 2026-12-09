@@ -1,0 +1,43 @@
+# An app tutorial: record the takes with the flows in flows/, then
+#   vgen script examples/app-tutorial/tutorial.yaml    (time the voice)
+#   vgen build  examples/app-tutorial/tutorial.yaml
+# The clip times below are placeholders: read yours off `vgen sheet raw/<take>.mp4 1`.
+title: Add a stop to your trip
+slug: tutorial-add-stop
+size: "16:9"
+kicker: Example App how-to
+voice: { engine: kokoro, voice: af_heart }
+brand:
+  logo: ../hello/img/logo.png
+  cta: example.com
+scenes:
+  - id: intro
+    type: card
+    title: Add a stop
+    say: Need fuel on the way? Here's how to add a stop to your trip.
+
+  - id: open
+    type: device
+    title: Open your trip
+    say: Open the trip, and tap Add stop.
+    clips: [[raw/add-stop.mp4, 2.0, 4, 1]]
+
+  - id: search
+    type: device
+    title: Search for the place
+    say: Type the place you want, and pick it from the list.
+    clips:
+      - [raw/add-stop.mp4, 6.0, 2.5, 2]     # typing, sped up
+      - [raw/add-stop.mp4, 11.0, 3, 1]
+
+  - id: done
+    type: device
+    title: Everyone sees it
+    say: The stop is added for everyone on the trip, with the new route.
+    clips: [[raw/add-stop.mp4, 15.0, 5, 1]]
+    zoom: { at: 1.5, origin: "50% 35%", scale: 1.5, hold: 1.5 }
+
+  - id: end
+    type: endcard
+    title: One tap, and everyone knows.
+    say: One tap, and everyone knows.

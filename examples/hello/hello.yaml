@@ -1,0 +1,48 @@
+# The smallest useful spec: every scene type once. Run ./make-sample-media.sh first, then
+#   vgen build examples/hello/hello.yaml
+title: Hello, vgen
+size: "16:9"            # or "9:16", "1:1", "4:5", or [width, height]
+kicker: A vgen example
+voice:
+  engine: kokoro        # kokoro | say (macOS) | file | none
+  voice: af_heart
+  pronounce:            # word -> IPA, so names are said right
+    vgen: ˈviː dʒɛn
+brand:
+  logo: img/logo.png
+  cta: github.com/turjoy-real/general-video-gen
+theme:
+  accent: "#FF8540"
+scenes:
+  - id: intro
+    type: card
+    title: Make a video from a text file
+    say: This whole video came from one short text file.
+
+  - id: phone
+    type: device
+    title: Screen recordings, framed
+    say: Record your app, and vgen puts it in a device frame, cut to the length of the line.
+    clips:
+      - [raw/phone.mp4, 1, 3, 1]      # take, start at, seconds, speed
+      - [raw/phone.mp4, 6, 3, 2]      # twice as fast
+    zoom: { at: 2.5, origin: "50% 30%", scale: 1.5, hold: 1.2 }
+
+  - id: wide
+    type: video
+    title: Any footage, full frame
+    say: Or use any footage, full frame, with a title over it.
+    clips:
+      - { take: raw/wide.mp4, at: 0, dur: 6 }
+
+  - id: still
+    type: image
+    image: img/still.png
+    title: Stills that move
+    say: Stills get a slow push, so nothing sits dead on screen.
+    kenburns: { from: 1.0, to: 1.15, origin: "30% 40%" }
+
+  - id: end
+    type: endcard
+    title: Now make yours.
+    say: Now make yours.

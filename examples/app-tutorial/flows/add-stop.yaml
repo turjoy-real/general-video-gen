@@ -1,0 +1,17 @@
+# Maestro flow for the "add a stop" take. Run it with:
+#   APP_ID=com.example.app MAESTRO_ENV="-e TRIP=<trip id>" ../../recorders/ios-sim-take.sh flows/add-stop.yaml raw/add-stop.mp4
+# The holds (an optional wait for an element that never appears) give the viewer time to read.
+appId: ${APP_ID}
+---
+- runFlow: shared/sign-in.yaml
+- openLink: exampleapp://trip/${TRIP}
+- extendedWaitUntil: { visible: { id: trip-map }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: zz-hold }, timeout: 1500, optional: true }
+- tapOn: { id: add-stop }
+- tapOn: { id: place-search }
+- inputText: "Fuel station"
+- extendedWaitUntil: { visible: { id: place-result-0 }, timeout: 10000 }
+- extendedWaitUntil: { visible: { id: zz-hold }, timeout: 1000, optional: true }
+- tapOn: { id: place-result-0 }
+- extendedWaitUntil: { visible: { id: stop-added }, timeout: 10000 }
+- extendedWaitUntil: { visible: { id: zz-hold }, timeout: 3000, optional: true }

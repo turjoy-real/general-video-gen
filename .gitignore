@@ -1,0 +1,9 @@
+build/
+out/
+*.egg-info/
+__pycache__/
+.venv/
+.DS_Store
+node_modules/
+examples/**/raw/*.mp4
+examples/hello/img/

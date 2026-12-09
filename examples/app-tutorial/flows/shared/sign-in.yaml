@@ -1,0 +1,9 @@
+# Shared sign-in, used by every take. Values come from MAESTRO_ENV, never hard-coded.
+appId: ${APP_ID}
+---
+- launchApp: { clearState: true }
+- tapOn: { id: phone-input }
+- inputText: ${PHONE}
+- tapOn: { id: send-code }
+- inputText: ${CODE}
+- extendedWaitUntil: { visible: { id: tab-home }, timeout: 20000 }
