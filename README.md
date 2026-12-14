@@ -7,6 +7,11 @@ and masters the sound to -14 LUFS with captions alongside.
 
 Everything runs on your machine with free tools. No video editor, no paid voice service.
 
+It also does the rest of a launch kit: beat-cut Reels and teasers with fast transitions (`vgen edit`),
+openly licensed music and photos with the credits kept for you (`vgen stock`), a voice sampler
+(`vgen voices`), a 3D map flyover in Blender, scripts that play the other users while you record, and a
+Claude Code skill so an AI agent can run the whole job.
+
 ```yaml
 title: Add a stop
 size: "16:9"
@@ -28,6 +33,18 @@ scenes:
 vgen build add-stop.yaml     # -> out/add-stop.mp4 and out/add-stop.srt
 ```
 
+## Commands
+
+| Command | What it does |
+|---|---|
+| `vgen build <spec>` | Voice, cuts, scenes, render, master: `out/<name>.mp4` + `.srt` |
+| `vgen script <spec>` | Voice only, and every scene's length: the quick loop for writing |
+| `vgen project <spec>` | The HyperFrames project without rendering, to preview or hand-edit |
+| `vgen sheet <video> [s]` | A contact sheet, one frame every `s` seconds |
+| `vgen edit <edit.yaml>` | A beat-cut edit with transitions ([promo.md](docs/promo.md)) |
+| `vgen voices "<line>"` | The line in 15 Kokoro voices, to choose by ear |
+| `vgen stock audio\|image "<query>"` | Openly licensed media from Openverse, with credits |
+
 ## What it makes
 
 | Scene | What you get |
@@ -45,6 +62,8 @@ layout turns itself around for vertical video.
 ## Install
 
 You need Python 3.10+, ffmpeg and Node 18+ (HyperFrames runs through `npx`, with headless Chrome).
+Optional: [Maestro](https://maestro.mobile.dev) and Xcode or Android Studio for app recordings,
+[Blender](https://www.blender.org) 4+ for 3D shots.
 
 ```bash
 git clone https://github.com/turjoy-real/general-video-gen && cd general-video-gen
@@ -82,7 +101,20 @@ series with it.
 - [Recording footage](docs/recording.md): iOS simulator, Android, web pages, real phones
 - [Voice and sound](docs/voice-and-sound.md): voices, pronunciation, music, loudness, captions
 - [Workflow and lessons](docs/workflow.md)
-- [Example: an app tutorial](examples/app-tutorial/)
+- [Promos, Reels and teasers](docs/promo.md): stock media, beat cuts, transitions, Blender 3D
+- [Playing the other users](actors/README.md): scripted users for live, multi-user scenes
+- [Example: an app tutorial](examples/app-tutorial/) · [Example: a teaser](examples/reel/teaser.yaml)
+
+## Use it with an AI agent
+
+`skills/video-gen/SKILL.md` teaches [Claude Code](https://claude.com/claude-code) the method: plan,
+script, record, cut, build and check. Copy it into your project or your user skills:
+
+```bash
+mkdir -p ~/.claude/skills && cp -r skills/video-gen ~/.claude/skills/
+```
+
+Then ask for "a 60-second tutorial on how to add a stop, from the add-stop flow".
 
 ## How it works
 
