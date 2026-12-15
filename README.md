@@ -65,6 +65,14 @@ You need Python 3.10+, ffmpeg and Node 18+ (HyperFrames runs through `npx`, with
 Optional: [Maestro](https://maestro.mobile.dev) and Xcode or Android Studio for app recordings,
 [Blender](https://www.blender.org) 4+ for 3D shots.
 
+One line, no git needed (installs `vgen`, the examples, the recorders and the Claude Code skill):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/turjoy-real/general-video-gen/main/install.sh | bash
+```
+
+Or from a clone:
+
 ```bash
 git clone https://github.com/turjoy-real/general-video-gen && cd general-video-gen
 python3 -m venv .venv && . .venv/bin/activate
