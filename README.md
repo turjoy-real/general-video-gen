@@ -10,7 +10,7 @@ Everything runs on your machine with free tools. No video editor, no paid voice 
 It also does the rest of a launch kit: beat-cut Reels and teasers with fast transitions (`vgen edit`),
 openly licensed music and photos with the credits kept for you (`vgen stock`), a voice sampler
 (`vgen voices`), a 3D map flyover in Blender, scripts that play the other users while you record, and a
-Claude Code skill so an AI agent can run the whole job.
+agent skill so any AI agent (Claude Code, Codex, Gemini CLI, Cursor, Copilot) can run the whole job.
 
 ```yaml
 title: Add a stop
@@ -65,7 +65,7 @@ You need Python 3.10+, ffmpeg and Node 18+ (HyperFrames runs through `npx`, with
 Optional: [Maestro](https://maestro.mobile.dev) and Xcode or Android Studio for app recordings,
 [Blender](https://www.blender.org) 4+ for 3D shots.
 
-One line, no git needed (installs `vgen`, the examples, the recorders and the Claude Code skill):
+One line, no git needed (installs `vgen`, the examples, the recorders and the agent skill):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/turjoy-real/general-video-gen/main/install.sh | bash
@@ -115,12 +115,18 @@ series with it.
 
 ## Use it with an AI agent
 
-`skills/video-gen/SKILL.md` teaches [Claude Code](https://claude.com/claude-code) the method: plan,
-script, record, cut, build and check. Copy it into your project or your user skills:
+`skills/video-gen/SKILL.md` teaches an agent the method: plan, script, record, cut, build and check.
+It uses the open [Agent Skills](https://agentskills.io) format, so it works in Claude Code, OpenAI Codex,
+Gemini CLI, Cursor, GitHub Copilot, OpenCode and any other agent that reads `SKILL.md`.
+
+The installer copies it to `~/.agents/skills` and `~/.claude/skills`, plus `~/.codex`, `~/.gemini`,
+`~/.cursor`, `~/.copilot` and other agent folders it finds. To choose the folders yourself:
 
 ```bash
-mkdir -p ~/.claude/skills && cp -r skills/video-gen ~/.claude/skills/
+VGEN_SKILL_DIRS="$HOME/.codex/skills $PWD/.agents/skills" bash install.sh
 ```
+
+Agents without skills support read [AGENTS.md](AGENTS.md) (also `GEMINI.md`), which points them at the skill.
 
 Then ask for "a 60-second tutorial on how to add a stop, from the add-stop flow".
 

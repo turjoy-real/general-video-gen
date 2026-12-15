@@ -1,8 +1,8 @@
 #!/bin/bash
 # One-line install, no git needed:
 #   curl -fsSL https://raw.githubusercontent.com/turjoy-real/general-video-gen/main/install.sh | bash
-# Puts the tool in ~/.local/share/general-video-gen, `vgen` in ~/.local/bin, and the Claude Code skill
-# in ~/.claude/skills/video-gen. Run it again to update.
+# Puts the tool in ~/.local/share/general-video-gen, `vgen` in ~/.local/bin, and the agent skill
+# in ~/.agents/skills, ~/.claude/skills and each other agent found (Codex, Gemini, Cursor, ...). Run it again to update.
 #   VGEN_KOKORO=0  skip the Kokoro voice (about 1 GB with PyTorch); use `say` or your own audio instead
 #   VGEN_REF=v0.2  install a tag or branch instead of main
 set -euo pipefail
@@ -45,16 +45,26 @@ fi
 
 mkdir -p "$BIN"
 ln -sf "$DIR/venv/bin/vgen" "$BIN/vgen"
-mkdir -p "$HOME/.claude/skills"
-rm -rf "$HOME/.claude/skills/video-gen"
-cp -r "$DIR/src/skills/video-gen" "$HOME/.claude/skills/video-gen"
+# The skill is in the open Agent Skills format (SKILL.md). Install it for the shared ~/.agents
+# folder, Claude Code, and every other agent whose home folder exists.
+# VGEN_SKILL_DIRS overrides the list (space separated).
+SKILL_DIRS="${VGEN_SKILL_DIRS:-}"
+if [ -z "$SKILL_DIRS" ]; then
+  SKILL_DIRS="$HOME/.agents/skills $HOME/.claude/skills"
+  for a in .codex .gemini .cursor .copilot .opencode .windsurf .config/opencode; do
+    [ -d "$HOME/$a" ] && SKILL_DIRS="$SKILL_DIRS $HOME/$a/skills"
+  done
+fi
+for d in $SKILL_DIRS; do
+  mkdir -p "$d" && rm -rf "$d/video-gen" && cp -r "$DIR/src/skills/video-gen" "$d/video-gen"
+done
 
 echo
 echo "Installed."
 echo "  vgen            $BIN/vgen"
 echo "  examples, docs  $DIR/src"
 echo "  recorders       $DIR/src/recorders   actors: $DIR/src/actors   blender: $DIR/src/blender"
-echo "  Claude skill    ~/.claude/skills/video-gen"
+for d in $SKILL_DIRS; do echo "  skill           $d/video-gen"; done
 case ":$PATH:" in *":$BIN:"*) ;; *) echo; echo "Add $BIN to your PATH:  echo 'export PATH=\"\$HOME/.local/bin:\$PATH\"' >> ~/.zshrc" ;; esac
 echo
 echo "Try it:  cp -r $DIR/src/examples/hello ~/vgen-hello && ~/vgen-hello/make-sample-media.sh && vgen build ~/vgen-hello/hello.yaml"
