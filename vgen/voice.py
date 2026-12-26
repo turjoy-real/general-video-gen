@@ -1,4 +1,5 @@
-"""Narration: one WAV per scene, cached. A line is remade only when its text or the voice changed.
+"""Narration: one WAV per scene, cached. A line is remade only when something that changes its sound did:
+the text, the voice settings, a pronunciation in it, or the recording it comes from.
 
 Engines:
   kokoro  Kokoro-82M, local and free (pip install kokoro soundfile). Best quality here.
@@ -6,8 +7,10 @@ Engines:
   file    Your own recording: the scene's `audio:` key points at it.
   none    Silent; the scene needs `dur:`.
 """
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,13 +32,29 @@ def speak(lines, out_dir, cfg, files=None):
     """lines: {name: text}. files: {name: path} for the `file` engine. Returns {name: wav path}."""
     os.makedirs(out_dir, exist_ok=True)
     meta_f = os.path.join(out_dir, "lines.json")
-    old = json.load(open(meta_f)) if os.path.exists(meta_f) else {}
-    key = f"{cfg['engine']}:{cfg['voice']}:{cfg['speed']}"
-    want = {n: f"{key}|{t}" for n, t in lines.items() if t}
-    todo = {n: t for n, t in lines.items() if t and (old.get(n) != want[n] or not os.path.exists(f"{out_dir}/{n}.wav"))}
+    old = {}
+    if os.path.exists(meta_f):
+        with open(meta_f) as f:
+            old = json.load(f)
+    eng = cfg["engine"]
+    if eng not in ("kokoro", "say", "file", "none"):
+        raise SystemExit(f"unknown voice engine {eng}")
+    if eng == "none":
+        return {}
+    if eng == "file":  # a recording counts even when the scene has no text
+        lines = {n: t for n, t in lines.items() if t or n in (files or {})}
+        for n in lines:
+            if n not in (files or {}):
+                raise SystemExit(f"scene {n}: voice engine 'file' needs an audio: path")
+            if not os.path.exists(files[n]):
+                raise SystemExit(f"scene {n}: missing audio {files[n]}")
+    want = {n: _key(n, t, cfg, files) for n, t in lines.items() if t or eng == "file"}
+    todo = {n: lines[n] for n in want if old.get(n) != want[n] or not os.path.exists(f"{out_dir}/{n}.wav")}
 
     if todo:
-        eng = cfg["engine"]
+        for n in todo:  # if this run fails half way, no line may pass for an older one
+            if os.path.exists(f"{out_dir}/{n}.wav"):
+                os.remove(f"{out_dir}/{n}.wav")
         if eng == "kokoro":
             _kokoro(todo, out_dir, cfg)
         elif eng == "say":
@@ -46,29 +65,48 @@ def speak(lines, out_dir, cfg, files=None):
                 os.remove(aiff)
         elif eng == "file":
             for n in todo:
-                if not files or n not in files:
-                    raise SystemExit(f"scene {n}: voice engine 'file' needs an audio: path")
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", files[n], "-ar", "24000", "-ac", "1", f"{out_dir}/{n}.wav"], check=True)
-        elif eng != "none":
-            raise SystemExit(f"unknown voice engine {eng}")
-    json.dump(want, open(meta_f, "w"), indent=1)
+    with open(meta_f, "w") as f:
+        json.dump(want, f, indent=1)
     return {n: f"{out_dir}/{n}.wav" for n in want if os.path.exists(f"{out_dir}/{n}.wav")}
+
+
+def _key(name, text, cfg, files):
+    """Everything that decides how a line sounds, as one string."""
+    eng = cfg["engine"]
+    if eng == "file":
+        with open(files[name], "rb") as f:
+            return f"file|{hashlib.sha256(f.read()).hexdigest()}"
+    if eng == "say":
+        return f"say:{cfg['voice']}|{_plain(text, cfg)}"
+    return f"kokoro:{cfg['lang']}:{cfg['voice']}:{cfg['speed']}|{_phonemes(text, cfg)}"
+
+
+def _swap(text, words, new):
+    """Replace whole words only, so a hint for "app" leaves "apple" alone. One pass, longest first, so
+    one replacement is never changed by the next. Chinese and Japanese have no spaces: match anywhere."""
+    if not words:
+        return text
+    def pattern(w):
+        w = str(w)
+        return re.escape(w) if any(ord(c) >= 0x2E80 for c in w) else rf"(?<!\w){re.escape(w)}(?!\w)"
+    by_word = {str(w): v for w, v in words.items()}
+    rx = "|".join(pattern(w) for w in sorted(by_word, key=len, reverse=True))
+    return re.sub(rx, lambda m: new(m[0], by_word[m[0]]), text)
 
 
 def _plain(text, cfg):
     """`say` has no phoneme markup: use the plain spelling hints instead."""
-    for word, hint in (cfg.get("say_as") or {}).items():
-        text = text.replace(word, hint)
-    return text
+    return _swap(text, cfg.get("say_as"), lambda word, hint: str(hint))
+
+
+def _phonemes(text, cfg):
+    return _swap(text, cfg.get("pronounce"), lambda word, ipa: f"[{word}](/{ipa}/)")  # Kokoro/misaki inline phonemes
 
 
 def _kokoro(todo, out_dir, cfg):
     py = cfg.get("python") or os.environ.get("VGEN_KOKORO_PYTHON") or sys.executable
-    lines = {}
-    for n, t in todo.items():
-        for word, ipa in (cfg.get("pronounce") or {}).items():
-            t = t.replace(word, f"[{word}](/{ipa}/)")   # Kokoro/misaki inline phonemes
-        lines[n] = t
+    lines = {n: _phonemes(t, cfg) for n, t in todo.items()}
     job = os.path.join(out_dir, "_job.json")
     json.dump({"lang": cfg["lang"], "voice": cfg["voice"], "speed": cfg["speed"], "out": out_dir, "lines": lines}, open(job, "w"))
     try:

@@ -15,12 +15,14 @@ if [ -n "$TAKE" ]; then
   else xcrun simctl status_bar "$SIM" override --time "$CLOCK" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3; fi
   rm -f "$TAKE"
   xcrun simctl io "$SIM" recordVideo --codec h264 --force "$TAKE" >/dev/null 2>&1 &
-  REC=$!; sleep 1.5   # the recorder needs a moment before the first frame
+  REC=$!; trap 'kill -INT $REC 2>/dev/null' EXIT; trap 'exit 130' INT TERM  # never leave it recording
+  sleep 1.5   # the recorder needs a moment before the first frame
 fi
 DEV=()
 [ "$SIM" != booted ] && DEV=(--device "$SIM")
+# ${DEV[@]+...}: macOS's bash 3.2 calls an empty array unbound
 # shellcheck disable=SC2086
-maestro "${DEV[@]}" test -e APP_ID="${APP_ID:-}" ${MAESTRO_ENV:-} "$FLOW"
+maestro ${DEV[@]+"${DEV[@]}"} test -e APP_ID="${APP_ID:-}" ${MAESTRO_ENV:-} "$FLOW"
 RC=$?
-if [ -n "$TAKE" ]; then sleep 1; kill -INT $REC; wait $REC 2>/dev/null; ls -la "$TAKE"; fi
+if [ -n "$TAKE" ]; then sleep 1; kill -INT $REC; wait $REC 2>/dev/null; trap - EXIT; ls -la "$TAKE"; fi
 exit $RC

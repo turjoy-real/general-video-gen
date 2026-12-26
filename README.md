@@ -40,7 +40,7 @@ vgen build add-stop.yaml     # -> out/add-stop.mp4 and out/add-stop.srt
 | `vgen build <spec>` | Voice, cuts, scenes, render, master: `out/<name>.mp4` + `.srt` |
 | `vgen script <spec>` | Voice only, and every scene's length: the quick loop for writing |
 | `vgen project <spec>` | The HyperFrames project without rendering, to preview or hand-edit |
-| `vgen sheet <video> [s]` | A contact sheet, one frame every `s` seconds |
+| `vgen sheet <video> [s]` | Contact sheets, one frame every `s` seconds, 48 to a sheet |
 | `vgen edit <edit.yaml>` | A beat-cut edit with transitions ([promo.md](docs/promo.md)) |
 | `vgen voices "<line>"` | The line in 15 Kokoro voices, to choose by ear |
 | `vgen stock audio\|image "<query>"` | Openly licensed media from Openverse, with credits |
@@ -133,7 +133,7 @@ Then ask for "a 60-second tutorial on how to add a stop, from the add-stop flow"
 ## How it works
 
 ```
-spec.yaml ──► voice/  (one WAV per scene, cached by text)
+spec.yaml ──► voice/  (one WAV per scene, remade when its text, voice or hints change)
           ──► timing  (lead-in + line + pause, or a fixed dur)
           ──► cfr/    (recordings converted to constant frame rate once)
           ──► project/compositions/*.html  (one HyperFrames composition per scene, GSAP animation)
@@ -143,6 +143,13 @@ spec.yaml ──► voice/  (one WAV per scene, cached by text)
 
 The generated HyperFrames project is plain HTML. Open it, change anything, and render it yourself if
 you want something the spec can't express.
+
+## Tests
+
+```bash
+python -m unittest discover tests                        # needs ffmpeg; no network, phone or Kokoro
+VGEN_TEST_BLENDER=1 python -m unittest discover tests    # also renders a few frames in Blender
+```
 
 ## License
 

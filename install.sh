@@ -57,6 +57,13 @@ if [ -z "$SKILL_DIRS" ]; then
 fi
 for d in $SKILL_DIRS; do
   mkdir -p "$d" && rm -rf "$d/video-gen" && cp -r "$DIR/src/skills/video-gen" "$d/video-gen"
+  # tell the agent where this copy's docs and scripts really are
+  SRC="$DIR/src" "$PY" - "$d/video-gen/SKILL.md" <<'EOF'
+import os, sys
+p = sys.argv[1]
+s = open(p, encoding="utf-8").read()
+open(p, "w", encoding="utf-8").write(s.replace("~/.local/share/general-video-gen/src", os.environ["SRC"]))
+EOF
 done
 
 echo

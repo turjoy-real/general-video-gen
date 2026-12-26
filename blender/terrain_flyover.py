@@ -25,7 +25,7 @@ COL = {"low": "#4E6670", "mid": "#8FAE92", "high": "#B9C4A4", "peak": "#E9E2D0",
        "marker": "#FF8540", "sky_low": "#F7C495", "sky_high": "#8FB0D6", "sun": "#FFD9B0", **cfg.get("colors", {})}
 W, H = cfg.get("size", [1920, 1080])
 FPS = cfg.get("fps", 30)
-FRAMES = round(cfg.get("seconds", 5.6) * FPS)
+FRAMES = max(round(cfg.get("seconds", 5.6) * FPS), 1)
 MARKERS = cfg.get("markers", 4)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -33,7 +33,10 @@ sc = bpy.context.scene
 sc.render.fps = FPS
 sc.frame_start, sc.frame_end = 1, FRAMES
 sc.render.resolution_x, sc.render.resolution_y = W, H
-sc.render.engine = "BLENDER_EEVEE"
+try:
+    sc.render.engine = "BLENDER_EEVEE"
+except TypeError:  # its name in Blender 4.2 to 4.5
+    sc.render.engine = "BLENDER_EEVEE_NEXT"
 sc.render.image_settings.file_format = "PNG"
 sc.view_settings.view_transform = "Standard"
 sc.render.filepath = out + "/f_"
@@ -183,7 +186,7 @@ START, END, GAP = 10.0, TOTAL - 6.0, 3.4
 pins = [make_pin(i) for i in range(MARKERS)]
 positions = {}
 for f in range(1, FRAMES + 1):
-    k = sstep((f - 1) / (FRAMES - 1))
+    k = sstep((f - 1) / max(FRAMES - 1, 1))
     pos = [at_dist(START - i * GAP + (END - START) * k) for i in range(MARKERS)]
     positions[f] = pos
     for p, (x, y) in zip(pins, pos):
@@ -233,7 +236,7 @@ def mix(a, b, t):
     return a + (b - a) * sstep(t)
 
 
-TILT = round(FRAMES * 0.24)
+TILT = max(round(FRAMES * 0.24), 2)
 for f in range(1, FRAMES + 1, 2):
     pts = positions[f]
     cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)

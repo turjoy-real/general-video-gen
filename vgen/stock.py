@@ -37,17 +37,24 @@ def fetch(kind, query, license="cc0,by", n=5, out="stock"):
     got = []
     for r in search(kind, query, license, n):
         ext = os.path.splitext(urllib.parse.urlparse(r["url"]).path)[1] or (".mp3" if kind == "audio" else ".jpg")
-        name = re.sub(r"[^a-z0-9]+", "-", (r.get("title") or r["id"]).lower()).strip("-")[:50] + ext
+        name = re.sub(r"[^a-z0-9]+", "-", (r.get("title") or r["id"]).lower()).strip("-")[:50]
+        # titles repeat ("Sunset"), so the Openverse id keeps each file, and its credit, apart
+        name = f"{name}-{re.sub(r'[^a-z0-9]', '', str(r['id']).lower())[:8]}".strip("-") + ext
         f = os.path.join(d, name)
         try:
-            open(f, "wb").write(_get(r["url"]))
+            data = _get(r["url"])
         except Exception as e:
             print("  skip", r.get("title"), e)
             continue
+        with open(f, "wb") as h:
+            h.write(data)
         code = r["license"].upper()
         lic = f"{code if code in ('CC0', 'PDM') else 'CC ' + code} {r.get('license_version') or ''}".strip()
         line = f"- `{kind}/{name}`: \"{r.get('title')}\" by {r.get('creator') or 'unknown'}, {lic}, {r.get('foreign_landing_url')}"
-        open(credits, "a").write(line + "\n")
+        known = open(credits).read().splitlines() if os.path.exists(credits) else []
+        if line not in known:
+            with open(credits, "a") as h:
+                h.write(line + "\n")
         dur = f", {r['duration'] / 1000:.0f} s" if r.get("duration") else ""
         print(f"  {f}  ({lic}{dur})")
         got.append(f)

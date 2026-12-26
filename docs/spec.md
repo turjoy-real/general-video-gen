@@ -27,7 +27,7 @@ Every scene has:
 
 | Key | What it does |
 |---|---|
-| `id` | A short name; also the voice file's name. Default `s1`, `s2`… |
+| `id` | A short name, different for every scene (letters, digits, `-`, `_`); also the voice file's name. Default `s1`, `s2`… |
 | `type` | `card`, `device`, `video`, `image` or `endcard` |
 | `title` | The big words on screen |
 | `say` | The narration. Leave it out for a silent scene, then give `dur` |
@@ -52,7 +52,7 @@ clips:
 ```
 
 The last clip is stretched to fill the scene and holds its last frame if the take runs out, so you
-never get black. A `device` scene sizes the frame from the first take's aspect ratio.
+never get black. Clips that run past the end of the scene are cut there, with a warning if one never shows. A `device` scene sizes the frame from the first take's aspect ratio.
 
 `zoom: { at: 2.0, origin: "50% 30%", scale: 1.6, hold: 1.5 }` pushes in on a detail `at` seconds in,
 holds, and comes back. `origin` is the point to zoom to, as percentages of the frame.
@@ -78,9 +78,9 @@ voice:
   lang: a             # Kokoro language: a = American English, b = British, others in Kokoro's docs
   speed: 1.0
   python: null        # a Python that has kokoro installed, if not this one (or VGEN_KOKORO_PYTHON)
-  pronounce:          # Kokoro: word -> IPA
+  pronounce:          # Kokoro: whole word -> IPA
     Nguyen: ŋwˈiən
-  say_as:             # `say`: word -> spelling it reads right
+  say_as:             # `say`: whole word -> spelling it reads right
     vgen: vee jen
 ```
 
@@ -105,7 +105,7 @@ theme:
 vgen script my.yaml        # voice only; prints the timing table (seconds)
 vgen project my.yaml       # build the HyperFrames project, don't render
 vgen build my.yaml         # everything: out/my.mp4 + out/my.srt
-vgen sheet raw/take.mp4 1  # contact sheet, one frame a second
+vgen sheet raw/take.mp4 1  # contact sheets, one frame a second (48 to a sheet)
 ```
 
 `VGEN_HYPERFRAMES` pins another HyperFrames version (default `hyperframes@0.9.70`).

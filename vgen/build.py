@@ -65,7 +65,8 @@ def build(spec, audio_only=False):
         placed.append((sc["id"], t, dur))
         if sc["id"] in wavs:
             vo.append((wavs[sc["id"]], t + lead))
-            srt.append((t + lead, t + lead + d_vo, sc["caption"] or sc["say"]))
+            if sc["caption"] or sc["say"]:
+                srt.append((t + lead, t + lead + d_vo, sc["caption"] or sc["say"]))
         rows.append(f"| {i + 1} | {sc['id']} | {kind} | {sc['title']} | {sc['say']} | {dur:.1f} s |")
         t += dur
 
@@ -131,7 +132,7 @@ def _copy_asset(spec, p, pd):
     src = path(spec, p)
     if not os.path.exists(src):
         raise SystemExit(f"missing asset {src}")
-    name = os.path.basename(src)
+    name = "".join(media.keyed(src))
     shutil.copy(src, f"{pd}/assets/img/{name}")
     return f"assets/img/{name}"
 

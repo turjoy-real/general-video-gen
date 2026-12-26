@@ -7,4 +7,6 @@ Any coding agent (Codex, Gemini CLI, Cursor, Copilot, Claude Code, ...) should r
 whole method: plan, script, record, cut, build, check. Agents that support the open Agent Skills format
 load it on their own once `install.sh` has copied it into their skills folder.
 
+After changing code, run `python -m unittest discover tests`.
+
 Docs: [docs/spec.md](docs/spec.md), [docs/workflow.md](docs/workflow.md), [docs/recording.md](docs/recording.md).

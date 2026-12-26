@@ -1,7 +1,7 @@
 """Beat-cut edits with fast transitions, ffmpeg only: Reels, Shorts, teasers, hype cuts.
 
   vgen edit my-edit.yaml            full render
-  vgen edit my-edit.yaml --preview  quarter-size, quick
+  vgen edit my-edit.yaml --preview  half width and height, quick
 
 An edit lists clips and the transition INTO each clip. Cuts sit on frame numbers, so they can land on
 the music's beats: at 100 BPM and 30 fps one beat is 18 frames (`beat: 18` lets you write `at: 4b`).
@@ -138,7 +138,7 @@ def build(path, preview=False):
             raise SystemExit(f"unknown transition {t}")
         graph.append(f"[{last}][c{k}]xfade={tr}:duration={dur:.5f}:offset={off:.5f}[x{k}]")
         last = f"x{k}"
-    graph.append(f"[{last}]format=yuv420p{',scale=' + str(W // 2) + ':' + str(H // 2) if preview else ''}[v]")
+    graph.append(f"[{last}]format=yuv420p{',scale=' + str(W // 4 * 2) + ':' + str(H // 4 * 2) if preview else ''}[v]")
 
     ai, labels, mix = len(clips), [], []
     m = e.get("music")
@@ -162,7 +162,7 @@ def build(path, preview=False):
     open(gfile, "w").write(";\n".join(graph))
     out = os.path.join(base, e.get("out", os.path.splitext(os.path.basename(path))[0] + ".mp4"))
     if preview:
-        out = out.replace(".mp4", "-preview.mp4")
+        out = "-preview".join(os.path.splitext(out))  # never the full render's name
     args += ["-/filter_complex", gfile, "-map", "[v]"] + (["-map", "[a]", "-c:a", "aac", "-b:a", "192k"] if labels else [])
     args += ["-r", str(fps), "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-movflags", "+faststart", out]
     print(f"{len(clips)} clips, cuts at frames {cuts}, {end / fps:.1f} s")

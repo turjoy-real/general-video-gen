@@ -3,6 +3,7 @@
 See docs/spec.md for every key.
 """
 import os
+import re
 
 import yaml
 
@@ -51,8 +52,15 @@ def load(path):
     scenes = s.get("scenes") or []
     if not scenes:
         raise SystemExit(f"{path}: no scenes")
+    seen = {}
     for i, sc in enumerate(scenes):
-        sc.setdefault("id", f"s{i + 1}")
+        # ids name files and page elements, so two alike would overwrite each other (also "A" and "a" on a Mac)
+        sc["id"] = str(sc.get("id", f"s{i + 1}"))
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", sc["id"]):
+            raise SystemExit(f"scene {i + 1}: id '{sc['id']}' may only have letters, digits, - and _")
+        first = seen.setdefault(sc["id"].lower(), i + 1)
+        if first != i + 1:
+            raise SystemExit(f"scenes {first} and {i + 1} both have the id '{sc['id']}'; give each its own")
         sc.setdefault("type", "card" if "clips" not in sc and "image" not in sc else "device")
         if sc["type"] not in ("card", "device", "video", "image", "endcard"):
             raise SystemExit(f"scene {sc['id']}: unknown type {sc['type']}")

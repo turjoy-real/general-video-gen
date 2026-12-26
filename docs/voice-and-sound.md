@@ -16,7 +16,8 @@ The first run downloads the model (about 330 MB) from Hugging Face.
 suits promos; `bf_emma` and `bm_george` are British. Make the same two lines with a few voices and listen
 side by side before choosing; the full list is on the model page.
 
-**Names.** Kokoro guesses unknown words. Give it the IPA:
+**Names.** Kokoro guesses unknown words. Give it the IPA. A hint changes whole words only, so one for "app"
+leaves "apple" alone:
 
 ```yaml
 voice:
@@ -32,8 +33,9 @@ say: If you're in danger, call one one two first.
 caption: If you're in danger, call 112 first.
 ```
 
-**Caching.** Each line is a WAV in `build/<name>/voice/`. It is made again only when its text or the
-voice changes, so editing one line is quick.
+**Caching.** Each line is a WAV in `build/<name>/voice/`. It is made again only when
+something that changes its sound does: its text, the voice settings, a pronunciation in it, or (with
+`file`) the recording itself. Editing one line is quick.
 
 ## Other engines
 
@@ -55,7 +57,7 @@ voice changes, so editing one line is quick.
 music: { file: music/bed.wav, gain: 0.16 }
 ```
 
-The bed is looped with 4-second crossfades to cover the video, faded in and out, and ducked under the
+The bed is looped with crossfades (4 seconds, or less for a very short track) to cover the video, faded in and out, and ducked under the
 voice with a sidechain compressor. 0.12 to 0.2 is the usual range. Use music you are allowed to use and
 credit it in the description: [Pixabay Music](https://pixabay.com/music/), the
 [YouTube Audio Library](https://studio.youtube.com) and [Openverse](https://openverse.org) have free

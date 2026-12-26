@@ -6,7 +6,13 @@ description: Make narrated videos with general-video-gen (vgen) - app tutorials,
 # Making videos with vgen
 
 You drive the whole job: plan, script, record, cut, build, check. The user decides the plan and watches
-the result; everything between is yours. The repo's docs hold the details:
+the result; everything between is yours.
+
+**Where the files are:** `docs/`, `recorders/`, `actors/`, `blender/` and `examples/` below are inside
+`~/.local/share/general-video-gen/src`, not in the user's project. Put that folder in front of every such
+path, to read or to run. If you are working in a clone of the repo, they are at its root instead.
+
+The docs hold the details:
 `docs/spec.md` (every key), `docs/recording.md`, `docs/voice-and-sound.md`, `docs/workflow.md`,
 `docs/promo.md`.
 
@@ -50,7 +56,7 @@ transitions) instead of narration.
 ## 5. Build and check, before saying it's done
 
 `vgen build <spec>`. Then look, don't assume:
-- `vgen sheet out/<name>.mp4 1` and read the sheet: every scene shows what its line says; no test
+- `vgen sheet out/<name>.mp4 1` and read every sheet it prints (48 s each): every scene shows what its line says; no test
   words, wrong names, black frames, or a status-bar clock jumping between scenes.
 - Loudness is printed (-14 LUFS target).
 - Say plainly what you could not check, above all that nobody has listened to the audio yet.

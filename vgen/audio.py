@@ -1,23 +1,19 @@
 """The soundtrack: narration placed in time, over an optional music bed that loops and ducks under the voice.
 Then the finished render is mastered to a loudness target (-14 LUFS suits YouTube and most socials)."""
 import json
+import os
 import subprocess
+
+from .media import dur_of
 
 
 def mix(total, vo, out, music=None, gain=0.16, loop_cache=None):
-    """vo: [(wav, start_s)]. music: a file, looped with 4 s crossfades to cover `total`."""
+    """vo: [(wav, start_s)]. music: a file, looped with crossfades to cover `total`."""
     ff = ["ffmpeg", "-v", "error", "-y"]
     fc = []
     if music:
         loop = loop_cache or out.replace(".wav", "-music.wav")
-        n = int(total // 20) + 2
-        ins = sum([["-i", music] for _ in range(n)], [])
-        lf, chain = [], "[0:a]"
-        for i in range(1, n):
-            lf.append(f"{chain}[{i}:a]acrossfade=d=4:c1=tri:c2=tri[x{i}]")
-            chain = f"[x{i}]"
-        lf.append(f"{chain}atrim=0:{total},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo[o]")
-        subprocess.run(ff + ins + ["-filter_complex", ";".join(lf), "-map", "[o]", loop], check=True)
+        _loop(music, total, loop)
         ff += ["-i", loop]
         fc.append(f"[0:a]volume={gain},afade=t=in:d=1.0,afade=t=out:st={max(total - 2.0, 0)}:d=2.0[m]")
     else:
@@ -38,6 +34,22 @@ def mix(total, vo, out, music=None, gain=0.16, loop_cache=None):
         fc.append("[m][vk]sidechaincompress=threshold=0.015:ratio=5:attack=60:release=600[md]")  # duck the music
         fc.append("[vm][md]amix=inputs=2:normalize=0[o]")
     subprocess.run(ff + ["-filter_complex", ";".join(fc), "-map", "[o]", "-t", str(total), out], check=True)
+
+
+def _loop(music, total, out):
+    """Write `music` to `out`, joined to itself until it lasts `total` seconds. Each pass crossfades the
+    result with itself, so even a very short loop needs only a few passes."""
+    tmp = out + ".part.wav"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", music, "-vn", "-t", str(total), "-ar", "48000", "-ac", "2", out], check=True)
+    length = dur_of(out)
+    if length < 0.5:
+        raise SystemExit(f"{music}: {length:.2f} s is too short to loop as music")
+    fade = min(4.0, length / 4)
+    while length < total - 0.001:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", out, "-i", out, "-filter_complex",
+                        f"[0:a][1:a]acrossfade=d={fade:.4f}:c1=tri:c2=tri,atrim=0:{total}[o]", "-map", "[o]", tmp], check=True)
+        os.replace(tmp, out)
+        length = min(2 * length - fade, total)
 
 
 def master(src, out, lufs=-14):

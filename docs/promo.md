@@ -13,7 +13,8 @@ vgen stock image "city street night" --license cc0 -n 8
 
 Searches [Openverse](https://openverse.org) (openly licensed media from Flickr, Wikimedia, Freesound,
 Jamendo and more), downloads to `stock/audio/` or `stock/image/`, and appends a credit line per file to
-`stock/CREDITS.md`. CC0 needs no credit; CC BY does, in the description. Listen before you use: search
+`stock/CREDITS.md`. File names end in the Openverse id, so two
+photos called "Sunset" stay apart. CC0 needs no credit; CC BY does, in the description. Listen before you use: search
 ranks by words, not by mood.
 
 Other free sources worth a look by hand: [Pixabay](https://pixabay.com) (music, sound effects, video),
